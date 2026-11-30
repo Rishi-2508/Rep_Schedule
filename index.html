@@ -1,0 +1,650 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rep Schedule</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d1117"></head><body><h2><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rep Schedule</title>
+
+<style>
+
+:root{
+    --blue:#3b82f6;
+    --bg:#0d1117;
+    --panel:#161b22;
+    --card:#1c2128;
+    --border:#30363d;
+    --text:#f0f6fc;
+    --muted:#9ca3af;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    padding:14px;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+h1{
+    font-size:28px;
+}
+
+.actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+button{
+    border:none;
+    background:var(--blue);
+    color:white;
+    cursor:pointer;
+    border-radius:10px;
+    padding:10px 14px;
+    font-weight:600;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+button.secondary{
+    background:#4b5563;
+}
+
+.week{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+}
+
+.day{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px;
+    min-height:140px;
+}
+
+.day.today{
+    border:2px solid var(--blue);
+    background:#111827;
+    box-shadow:0 0 10px rgba(59,130,246,.25);
+}
+
+.day-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.day-header strong{
+    font-size:14px;
+}
+
+.badge{
+    background:var(--blue);
+    color:white;
+    border-radius:999px;
+    padding:3px 8px;
+    font-size:11px;
+}
+
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:8px;
+    margin-bottom:8px;
+}
+
+.card-title{
+    font-weight:600;
+    font-size:14px;
+    margin-bottom:4px;
+}
+
+.card small{
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:3px;
+}
+
+.activity-age{
+    color:#60a5fa !important;
+    font-weight:600;
+}
+
+.card-actions{
+    display:flex;
+    gap:5px;
+    margin-top:8px;
+}
+
+.card-actions button{
+    font-size:11px;
+    padding:4px 7px;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-content{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px;
+    max-width:500px;
+    width:100%;
+}
+
+.modal-content h2{
+    margin-bottom:8px;
+}
+
+label{
+    display:block;
+    margin-top:12px;
+    margin-bottom:4px;
+}
+
+input[type=text],
+input[type=date]{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #444;
+    background:#0d1117;
+    color:white;
+}
+
+<div class="days-select">
+
+<label><input type="checkbox" value="1"> Mon</label>
+<label><input type="checkbox" value="2"> Tue</label>
+<label><input type="checkbox" value="3"> Wed</label>
+<label><input type="checkbox" value="4"> Thu</label>
+<label><input type="checkbox" value="5"> Fri</label>
+<label><input type="checkbox" value="6"> Sat</label>
+<label><input type="checkbox" value="0"> Sun</label>
+
+</div>
+
+.days-select label{
+    margin:0;
+}
+
+@media(max-width:1200px){
+    .week{
+        grid-template-columns:repeat(4,1fr);
+    }
+}
+
+@media(max-width:900px){
+    .week{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+    .week{
+        grid-template-columns:1fr;
+    }
+
+    h1{
+        font-size:24px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>Rep Schedule (RS)</h1>
+
+<div class="actions">
+    <button onclick="openAdd()">+ Add Activity</button>
+    <button class="secondary" onclick="exportData()">Export Backup</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
+</div>
+
+<input
+id="importFile"
+type="file"
+accept=".json"
+hidden>
+
+</header>
+
+<div class="week" id="week"></div>
+
+<div class="modal" id="modal">
+
+<div class="modal-content">
+
+<h2 id="modalTitle">Add Activity</h2>
+
+<input type="hidden" id="activityId">
+
+<label>Activity Name</label>
+<input type="text" id="name">
+
+<label>Target</label>
+<input type="text" id="target" placeholder="20 mins / 10 reps">
+
+<label>Start Date</label>
+<input type="date" id="startDate">
+
+<label>Weekdays</label>
+
+<div class="days-select">
+
+<label><input type="checkbox" value="1"> Monday</label>
+<label><input type="checkbox" value="2"> Tuesday</label>
+<label><input type="checkbox" value="3"> Wednesday</label>
+<label><input type="checkbox" value="4"> Thursday</label>
+<label><input type="checkbox" value="5"> Friday</label>
+<label><input type="checkbox" value="6"> Saturday</label>
+<label><input type="checkbox" value="0"> Sunday</label>
+
+</div>
+
+<div style="margin-top:20px;display:flex;gap:8px;">
+    <button onclick="saveActivity()">Save</button>
+    <button class="secondary" onclick="closeModal()">Cancel</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+const STORAGE_KEY = "exerciseTrackerV2";
+
+const DAYS = [
+    {label:"Monday",id:1},
+    {label:"Tuesday",id:2},
+    {label:"Wednesday",id:3},
+    {label:"Thursday",id:4},
+    {label:"Friday",id:5},
+    {label:"Saturday",id:6},
+    {label:"Sunday",id:0}
+];
+
+let activities = [];
+
+load();
+
+function save(){
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(activities)
+    );
+}
+
+function load(){
+
+    const saved =
+        localStorage.getItem(STORAGE_KEY);
+
+    if(saved){
+        activities = JSON.parse(saved);
+    }else{
+        activities = [];
+        save();
+    }
+
+    checkMonthlyBackup();
+    render();
+}
+
+function render(){
+
+    const week =
+        document.getElementById("week");
+
+    week.innerHTML = "";
+
+    const today =
+        new Date().getDay();
+
+    DAYS.forEach(day => {
+
+        const container =
+            document.createElement("div");
+
+        container.className = "day";
+
+        if(day.id === today){
+            container.classList.add("today");
+        }
+
+        let html = `
+            <div class="day-header">
+                <strong>${day.label}</strong>
+                ${day.id===today ?
+                '<span class="badge">Today</span>'
+                : ''
+                }
+            </div>
+        `;
+
+        activities
+            .filter(a=>a.weekdays.includes(day.id))
+            .forEach(a=>{
+
+            html += `
+
+            <div class="card">
+
+                <div class="card-title">
+                    ${escapeHTML(a.name)}
+                </div>
+
+                <small>
+                    Target: ${escapeHTML(a.target)}
+                </small>
+
+                <small class="activity-age">
+                    ${durationText(a.startDate)}
+                </small>
+
+                <div class="card-actions">
+                    <button onclick="editActivity('${a.id}')">
+                        Edit
+                    </button>
+
+                    <button onclick="deleteActivity('${a.id}')">
+                        Delete
+                    </button>
+                </div>
+
+            </div>
+            `;
+        });
+
+        container.innerHTML = html;
+        week.appendChild(container);
+    });
+}
+
+function durationText(startDate){
+
+    const start=new Date(startDate);
+    const today=new Date();
+
+    const days=Math.floor(
+        (today-start)/(1000*60*60*24)
+    );
+
+    if(days===0) return "Since Today";
+    if(days===1) return "Since 1 day";
+    if(days<7) return `Since ${days} days`;
+
+    const weeks=Math.floor(days/7);
+
+    if(days<30){
+        return weeks===1
+            ? "Since 1 week"
+            : `Since ${weeks} weeks`;
+    }
+
+    const months=Math.floor(days/30);
+
+    if(days<365){
+        return months===1
+            ? "Since 1 month"
+            : `Since ${months} months`;
+    }
+
+    const years=Math.floor(days/365);
+
+    return years===1
+        ? "Since 1 year"
+        : `Since ${years} years`;
+}
+
+function openAdd(){
+
+    document.getElementById("modalTitle").textContent =
+        "Add Activity";
+
+    document.getElementById("activityId").value = "";
+
+    document.getElementById("name").value = "";
+
+    document.getElementById("target").value = "";
+
+    document.getElementById("startDate").value =
+        new Date().toISOString().split("T")[0];
+
+    document
+        .querySelectorAll(".days-select input")
+        .forEach(x=>x.checked=false);
+
+    document
+        .getElementById("modal")
+        .classList.add("show");
+}
+
+function closeModal(){
+
+    document
+        .getElementById("modal")
+        .classList.remove("show");
+}
+
+function saveActivity(){
+
+    const id =
+        document.getElementById("activityId").value;
+
+    const activity = {
+
+        id: id || crypto.randomUUID(),
+
+        name:
+            document.getElementById("name")
+            .value.trim(),
+
+        target:
+            document.getElementById("target")
+            .value.trim(),
+
+        startDate:
+            document.getElementById("startDate")
+            .value,
+
+        weekdays:
+            [...document.querySelectorAll(".days-select input:checked")]
+            .map(x=>Number(x.value))
+    };
+
+    if(!activity.name){
+        alert("Enter activity name");
+        return;
+    }
+
+    if(activity.weekdays.length===0){
+        alert("Select at least one weekday");
+        return;
+    }
+
+    if(id){
+
+        const index =
+            activities.findIndex(x=>x.id===id);
+
+        activities[index] = activity;
+
+    }else{
+
+        activities.push(activity);
+    }
+
+    save();
+    render();
+    closeModal();
+}
+
+function editActivity(id){
+
+    const a =
+        activities.find(x=>x.id===id);
+
+    document.getElementById("modalTitle")
+        .textContent = "Edit Activity";
+
+    document.getElementById("activityId")
+        .value = a.id;
+
+    document.getElementById("name")
+        .value = a.name;
+
+    document.getElementById("target")
+        .value = a.target;
+
+    document.getElementById("startDate")
+        .value = a.startDate;
+
+    document
+        .querySelectorAll(".days-select input")
+        .forEach(x=>{
+            x.checked =
+            a.weekdays.includes(Number(x.value));
+        });
+
+    document
+        .getElementById("modal")
+        .classList.add("show");
+}
+
+function deleteActivity(id){
+
+    if(!confirm("Delete activity?")) return;
+
+    activities =
+        activities.filter(x=>x.id!==id);
+
+    save();
+    render();
+}
+
+function exportData(){
+
+    const backup = {
+        exportedAt:new Date().toISOString(),
+        activities
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(backup,null,2)],
+        {type:"application/json"}
+    );
+
+    const link =
+        document.createElement("a");
+
+    link.href =
+        URL.createObjectURL(blob);
+
+    link.download =
+        "exercise-backup.json";
+
+    link.click();
+}
+
+document
+.getElementById("importFile")
+.addEventListener("change",e=>{
+
+    const file=e.target.files[0];
+
+    if(!file) return;
+
+    const reader=new FileReader();
+
+    reader.onload=()=>{
+
+        const data =
+            JSON.parse(reader.result);
+
+        activities =
+            data.activities || [];
+
+        save();
+        render();
+
+        alert("Backup restored successfully");
+    };
+
+    reader.readAsText(file);
+});
+
+function checkMonthlyBackup(){
+
+    const month =
+        new Date().toISOString().slice(0,7);
+
+    const previous =
+        localStorage.getItem("lastBackupMonth");
+
+    if(month!==previous){
+
+        localStorage.setItem(
+            "monthlyBackup_"+month,
+            JSON.stringify(activities)
+        );
+
+        localStorage.setItem(
+            "lastBackupMonth",
+            month
+        );
+    }
+}
+
+function escapeHTML(text){
+
+    const div =
+        document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+}
+
+</script>
+
+</body>
+</html></h2><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./service-worker.js');}</script></body></html>
