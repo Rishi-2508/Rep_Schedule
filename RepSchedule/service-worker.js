@@ -1,0 +1,1 @@
+const CACHE_NAME="rep-schedule-v1";self.addEventListener("fetch",e=>{});
