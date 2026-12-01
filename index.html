@@ -31,18 +31,38 @@ body{
 }
 
 header{
+    position:relative;
     display:flex;
-    justify-content:space-between;
+    justify-content:center;
     align-items:center;
-    flex-wrap:wrap;
-    gap:12px;
     margin-bottom:16px;
+    min-height:70px;
+}
+
+.actions{
+    position:absolute;
+    right:0;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
 }
 
 h1{
     font-size:28px;
 }
 
+.app-title{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+}
+
+.app-title img{
+    width:42px;
+    height:42px;
+    object-fit:contain;
+}
 .actions{
     display:flex;
     gap:8px;
@@ -182,7 +202,7 @@ input[type=date]{
     padding:10px;
     border-radius:8px;
     border:1px solid #444;
-    background:#0d1117;
+    background:#737373;
     color:white;
 }
 
@@ -231,7 +251,10 @@ input[type=date]{
 
 <header>
 
-<h1>Rep Schedule (RS)</h1>
+<div class="app-title">
+    <img src="logo.png" alt="Logo">
+    <h1>Rep Schedule (RS)</h1>
+</div>
 
 <div class="actions">
     <button onclick="openAdd()">+ Add Activity</button>
